@@ -127,7 +127,7 @@ function personFor(shift) {
 }
 
 function callLink() {
-  const link = element('a', 'gold-button', phone);
+  const link = element('a', 'contact-button', phone);
   link.prepend(icon('phone'));
   link.href = tel;
   return link;
@@ -135,6 +135,12 @@ function callLink() {
 
 function renderStore() {
   for (const note of all('.preview')) note.hidden = !preview;
+  if (preview) {
+    for (const control of all('[data-open="contact"]')) {
+      control.querySelector('span').textContent = 'ご利用案内';
+      control.querySelector('use').setAttribute('href', '#i-info');
+    }
+  }
   for (const field of all('[data-store-value]')) {
     const value = textValue(store[field.dataset.storeValue]);
     if (value) {
@@ -160,7 +166,7 @@ function renderStore() {
     }
     container.append(rows);
   }
-  if (preview) container.append(element('p', 'section-note', '表示料金はデザイン確認用のサンプルです。'));
+  if (preview) container.append(element('p', 'section-note', '料金は掲載例です。'));
   if (!container.childElementCount) {
     container.append(empty(publishedLink(links.pricing) ? 'コースの詳細は料金表をご覧ください。' : '料金表は準備中です。'));
   }
@@ -298,28 +304,33 @@ function openProfile(person) {
     }
     body.append(head, element('h3', '', '週間出勤予定'), schedule);
     const latest = posts.find(entry => entry.name === person.name);
-    if (latest) body.append(button('post-link', '写メ日記　' + latest.title + '  ›', () => openPost(latest)));
+    if (latest) {
+      const diary = button('post-link', '写メ日記　' + latest.title, () => openPost(latest));
+      diary.append(icon('next'));
+      body.append(diary);
+    }
     body.append(contactButton());
   });
 }
 
 function contactButton() {
-  const node = button('gold-button', 'ご予約・お問い合わせ', openContact);
-  node.prepend(icon('phone'));
+  const node = button('contact-button', preview ? 'ご利用案内' : 'ご予約・お問い合わせ', openContact);
+  node.prepend(icon(preview ? 'info' : 'phone'));
   return node;
 }
 
 function openContact() {
-  showPanel('ご予約・お問い合わせ', 'contact', body => {
+  showPanel(preview ? 'ご利用案内' : 'ご予約・お問い合わせ', 'contact', body => {
     body.append(element('h3', '', 'デリバリーヘルス ZERO'));
     if (store.hours) body.append(element('p', '', '営業時間　' + store.hours));
     if (store.area) body.append(element('p', '', '対応エリア　' + store.area));
     if (tel) {
       body.append(element('p', 'message', 'ご希望の日時、女性のお名前、コース、ご利用場所をお電話でお伝えください。'), callLink());
     } else {
-      body.append(empty(preview ? 'デザイン確認用のため、ご予約の受付は行っておりません。' : '電話受付は準備中です。'));
+      body.append(empty(preview ? 'こちらは掲載例です。現在、ご予約は受け付けておりません。' : '電話受付は準備中です。'));
     }
-    const price = element('a', 'outline-link', '料金システムを見る');
+    body.append(button('outline-link', '週間出勤表を見る', openWeek));
+    const price = element('a', 'outline-link', '料金・システムを見る');
     price.href = '#price';
     price.addEventListener('click', () => dialog.close());
     body.append(price);
@@ -352,6 +363,7 @@ function selectDay(index) {
   $('#schedule-title').textContent = index === 0 ? '本日の出勤' : date.label + 'の出勤';
   const results = $('#schedule-results');
   const shifts = shiftsOn(date);
+  $('#shift-count').textContent = shifts.length ? shifts.length + '名' : '';
   for (const control of all('.date-button')) {
     control.setAttribute('aria-pressed', String(control.dataset.date === date.key));
   }
@@ -400,25 +412,30 @@ function renderFeatures() {
     const post = feature.diary && posts.find(entry => entry.name === feature.name);
     const slide = element('div', 'slide');
     const copy = element('div', 'feature-copy');
-    const heading = element('div', 'script-title', feature.title);
-    if (feature.title?.length > 9) heading.classList.add('long');
-    const caption = element('p', 'feature-label', feature.label);
+    const caption = element('p', 'feature-label', feature.label || feature.title);
+    const shift = shiftsOn(dates[0]).find(item => item.name === person.name);
+    const details = element('p', 'feature-details');
+    if (person.height) details.append(element('span', '', '身長' + person.height + 'cm'));
+    if (shift) details.append(element('span', '', '本日 ' + shift.time));
     const cta = button('feature-button', post ? '写メ日記を見る' : 'プロフィールを見る',
       () => post ? openPost(post) : openProfile(person));
     cta.append(icon('arrow'));
-    copy.append(caption, heading, personName(person), cta);
+    copy.append(caption, personName(person));
+    if (feature.title && feature.label) copy.append(element('p', 'feature-title', feature.title));
+    if (details.childElementCount) copy.append(details);
+    copy.append(cta);
     const image = photo(feature.photo, 'hero-photo', !index);
     if (Number.isFinite(feature.mobileFocus)) image.style.setProperty('--mobile-focus', feature.mobileFocus + '%');
     slide.append(image, copy);
     slides.append(slide);
     const dot = button('dot', '', () => select(index));
-    dot.setAttribute('aria-label', feature.label + ' ' + person.name);
+    dot.setAttribute('aria-label', (feature.label || feature.title || '') + ' ' + person.name);
     dots.append(dot);
   });
   hero.hidden = false;
   select(0);
   if (features.length === 1) {
-    for (const node of all('.hero-arrow, .dots')) node.hidden = true;
+    $('.carousel-controls').hidden = true;
     return;
   }
   $('.prev').addEventListener('click', () => select(current - 1));
@@ -444,7 +461,7 @@ function renderRanking() {
   $('.site-nav a[href="#ranking"]').hidden = !ranked.length;
   ranked.forEach((person, index) => {
     const link = button('rank', '', () => openProfile(person));
-    const place = element('span', 'place', 'No.' + (index + 1));
+    const place = element('span', 'place', (index + 1) + '位');
     place.prepend(icon('crown'));
     const copy = element('span', 'rank-copy');
     copy.append(place, personName(person));
