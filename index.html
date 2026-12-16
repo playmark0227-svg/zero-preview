@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#080e1a">
+  <meta name="description" content="デリバリーヘルス ZERO（ゼロ）の出勤情報、在籍女性、ランキング、写メ日記、料金システム。">
+  <title>ZERO（ゼロ）｜デリバリーヘルス</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./content.js" defer></script>
+  <script src="./sample.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <svg class="symbol-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M8 4.2 5.9 4a1.7 1.7 0 0 0-1.8 1.8 16 16 0 0 0 14 14 1.7 1.7 0 0 0 1.8-1.8l-.2-2.1a1.4 1.4 0 0 0-.9-1.2l-2.1-.8a1.4 1.4 0 0 0-1.5.3l-1.2 1.2a12 12 0 0 1-5.4-5.4l1.2-1.2a1.4 1.4 0 0 0 .3-1.5l-.8-2.1A1.4 1.4 0 0 0 8 4.2Z"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15.5 4-8 8 8 8"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m8.5 4 8 8-8 8"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M2 12h20l-6-5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21 3.7 13a5.9 5.9 0 0 1 8.3-8.4A5.9 5.9 0 0 1 20.3 13Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-date" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="17" rx="2"/><path d="M2.5 10h19M7 2v5M17 2v5M7 14h1M12 14h1M17 14h1M7 18h1M12 18h1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l4 2"/></symbol>
+    <symbol id="i-cast" viewBox="0 0 24 24"><circle cx="10" cy="7" r="4"/><path d="M2 21a8 8 0 0 1 16 0M17 4a4 4 0 0 1 0 7M18 14a7 7 0 0 1 4 6"/></symbol>
+    <symbol id="i-yen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 6 4 6 4-6M12 12v6M8 12h8M8 15h8"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="m2 6 5 4 5-7 5 7 5-4-3 11H5Zm3 14h14"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V3M5 10l7-7 7 7"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <header id="top" class="masthead">
+    <div class="wrap header-inner">
+      <h1><a href="#top" class="brand" aria-label="デリバリーヘルス ZERO トップ">
+        <span>ZER<span class="brand-o">O</span></span><small>DELIVERY HEALTH</small>
+      </a></h1>
+      <nav class="site-nav" id="main-nav" aria-label="メインメニュー">
+        <a href="#top" aria-current="location">トップ<small>TOP</small></a>
+        <a href="#schedule">出勤情報<small>SCHEDULE</small></a>
+        <button type="button" data-open="cast">在籍女性<small>CAST</small></button>
+        <a href="#ranking">ランキング<small>RANKING</small></a>
+        <a href="#diary">写メ日記<small>DIARY</small></a>
+        <a href="#price">料金システム<small>SYSTEM</small></a>
+      </nav>
+      <div class="tools">
+        <button class="fav-link" type="button" data-open="favorites" aria-label="お気に入り"><svg class="icon"><use href="#i-heart"/></svg><span>お気に入り</span></button>
+        <button class="gold-button" type="button" data-open="contact"><svg class="icon"><use href="#i-phone"/></svg>ご予約<span>・お問い合わせ</span></button>
+        <button class="menu-trigger" type="button" data-open="menu" aria-label="メニューを開く"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-label="ピックアップ" aria-roledescription="カルーセル" hidden>
+      <div id="features" aria-live="polite"></div>
+      <button type="button" class="hero-arrow prev" aria-label="前の特集"><svg class="icon"><use href="#i-prev"/></svg></button>
+      <button type="button" class="hero-arrow next" aria-label="次の特集"><svg class="icon"><use href="#i-next"/></svg></button>
+      <div class="dots"></div>
+      <small class="preview" hidden>写真・掲載情報はサンプルです</small>
+    </section>
+    <section class="wrap section schedule" id="schedule" aria-labelledby="schedule-title">
+      <div class="section-line">
+        <div class="heading"><h2 id="schedule-title">本日の出勤</h2><span>SCHEDULE</span></div>
+        <button type="button" class="section-link" data-open="week">
+          <svg class="icon"><use href="#i-date"/></svg>週間出勤表<svg class="icon chevron"><use href="#i-next"/></svg>
+        </button>
+      </div>
+      <div id="schedule-dates" class="schedule-dates" role="group" aria-label="出勤日を選択"></div>
+      <div id="schedule-results" class="cards" aria-live="polite"></div>
+      <p id="schedule-note" class="section-note"></p>
+      <div class="section-end">
+        <button type="button" data-open="cast" class="outline-link">在籍女性をすべて見る<svg class="icon"><use href="#i-arrow"/></svg></button>
+        <a class="external" data-external-link="schedule" hidden>シティヘブンの出勤表 ↗</a>
+      </div>
+    </section>
+    <section class="band" id="ranking" aria-labelledby="ranking-title" hidden>
+      <div class="wrap section">
+        <div class="section-line"><div class="heading"><h2 id="ranking-title">月間ランキング</h2><span>RANKING</span></div></div>
+        <div id="rank-grid"></div>
+      </div>
+    </section>
+    <section class="wrap section" id="diary" aria-labelledby="diary-title">
+      <div class="section-line">
+        <div class="heading"><h2 id="diary-title">写メ日記</h2><span>PHOTO DIARY</span></div>
+        <a class="external" data-external-link="diary" hidden>日記一覧 ↗</a>
+      </div>
+      <div id="diary-grid"></div>
+      <p id="diary-note" class="section-note"></p>
+    </section>
+    <section class="band" id="price" aria-labelledby="price-title">
+      <div class="wrap section">
+        <div class="section-line">
+          <div class="heading"><h2 id="price-title">料金システム</h2><span>SYSTEM</span></div>
+          <a class="external" data-external-link="pricing" hidden>料金表 ↗</a>
+        </div>
+        <div id="price-list"></div>
+      </div>
+    </section>
+    <section class="wrap section" id="info" aria-labelledby="info-title">
+      <div class="section-line"><div class="heading"><h2 id="info-title">店舗情報</h2><span>INFORMATION</span></div></div>
+      <div class="info-body">
+        <dl class="info-facts">
+          <div><dt>店舗名</dt><dd>デリバリーヘルス ZERO（ゼロ）</dd></div>
+          <div><dt>営業時間</dt><dd data-store-value="hours">準備中</dd></div>
+          <div hidden><dt>対応エリア</dt><dd data-store-value="area"></dd></div>
+        </dl>
+        <div class="inquiries">
+          <a class="gold-button" data-phone-link hidden></a>
+          <button class="gold-button" type="button" data-open="contact"><svg class="icon"><use href="#i-phone"/></svg>ご予約・お問い合わせ</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap">
+      <div>
+        <p class="preview" hidden>デザイン確認用です。写真・人物・出勤予定・料金はすべて架空の掲載例です。</p>
+        <p>18歳未満・高校生の方はご利用いただけません。</p>
+        <div class="footer-links">
+          <a data-external-link="terms" hidden>利用規約</a>
+          <a data-external-link="privacy" hidden>プライバシーポリシー</a>
+          <span>© ZERO</span>
+        </div>
+      </div>
+      <a class="back-top" href="#top" aria-label="トップへ戻る"><svg class="icon"><use href="#i-up"/></svg></a>
+    </div>
+  </footer>
+  <nav class="mobile-actions" aria-label="クイックメニュー">
+    <a href="#schedule"><svg class="icon"><use href="#i-date"/></svg>出勤情報</a>
+    <button type="button" data-open="cast"><svg class="icon"><use href="#i-cast"/></svg>在籍女性</button>
+    <button type="button" data-open="favorites"><svg class="icon"><use href="#i-heart"/></svg>お気に入り</button>
+    <a href="#price"><svg class="icon"><use href="#i-yen"/></svg>料金表</a>
+    <button type="button" class="gold-button" data-open="contact"><svg class="icon"><use href="#i-phone"/></svg>ご予約</button>
+  </nav>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-bar">
+      <button type="button" class="go-back" aria-label="戻る" hidden><svg class="icon"><use href="#i-prev"/></svg></button>
+      <h2 id="panel-title"></h2>
+      <button type="button" class="close" aria-label="閉じる" autofocus><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="panel-body"></div>
+  </dialog>
+</body>
+</html>
