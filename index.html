@@ -8,10 +8,10 @@
   <meta name="theme-color" content="#fffefa">
   <meta name="description" content="デリバリーヘルス ZERO（ゼロ）の出勤情報、在籍女性、ランキング、写メ日記、料金システム。">
   <title>ZERO（ゼロ）｜デリバリーヘルス</title>
-  <link rel="stylesheet" href="./styles.css?v=2">
-  <script src="./content.js" defer></script>
-  <script src="./sample.js?v=2" defer></script>
-  <script src="./app.js?v=2" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <script src="./content.js?v=3" defer></script>
+  <script src="./sample.js?v=3" defer></script>
+  <script src="./app.js?v=3" defer></script>
 </head>
 <body>
   <svg class="symbol-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -52,15 +52,13 @@
     </div>
   </header>
   <main id="main">
-    <section class="hero" aria-label="ピックアップ" aria-roledescription="カルーセル" hidden>
-      <div id="features" aria-live="polite"></div>
-      <div class="carousel-controls">
-        <button type="button" class="hero-arrow prev" aria-label="前の特集"><svg class="icon"><use href="#i-arrow"/></svg></button>
-        <div class="dots"></div>
-        <button type="button" class="hero-arrow next" aria-label="次の特集"><svg class="icon"><use href="#i-arrow"/></svg></button>
+    <div class="hero" aria-hidden="true">
+      <img src="./assets/cover-poppy.webp" alt="" width="2172" height="724" fetchpriority="high">
+      <div class="cover-mark">
+        <span class="brand">ZER<span class="brand-o">O</span></span>
+        <span class="cover-caption">DELIVERY HEALTH</span>
       </div>
-      <small class="preview" hidden>写真・出勤情報は掲載例です</small>
-    </section>
+    </div>
     <section class="wrap section schedule" id="schedule" aria-labelledby="schedule-title">
       <div class="section-line">
         <div class="heading"><h2 id="schedule-title">本日の出勤</h2><span id="shift-count"></span></div>
@@ -70,6 +68,7 @@
       </div>
       <div id="schedule-dates" class="schedule-dates" role="group" aria-label="出勤日を選択"></div>
       <div id="schedule-results" class="cards" aria-live="polite"></div>
+      <p class="preview section-note" hidden>写真・出勤情報は掲載例です。</p>
       <p id="schedule-note" class="section-note"></p>
       <div class="section-end">
         <button type="button" data-open="cast" class="outline-link">在籍女性をすべて見る<svg class="icon"><use href="#i-arrow"/></svg></button>

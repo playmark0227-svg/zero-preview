@@ -14,7 +14,6 @@ window.zeroContent = {
     privacy: '',
   },
   cast: [],
-  features: [],
   ranking: [],
   prices: [],
   fees: [],

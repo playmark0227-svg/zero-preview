@@ -99,7 +99,7 @@ const dates = weekFrom(tokyoDate.format(now));
 const config = window.zeroContent ?? {};
 // 店舗データの登録が始まったら架空の掲載例はすべて取り下げる。
 const hasData = [config.store, config.links].some(group => Object.values(group ?? {}).some(Boolean))
-  || [config.cast, config.schedule?.days, config.diary?.entries, config.features, config.prices,
+  || [config.cast, config.schedule?.days, config.diary?.entries, config.prices,
     config.fees, config.ranking].some(items => list(items).length);
 const preview = config.preview === true && !hasData;
 const content = preview ? sampleContent(dates, now) : config;
@@ -390,71 +390,6 @@ function renderSchedule() {
   selectDay(0);
 }
 
-function renderFeatures() {
-  const features = list(content.features).filter(item => byName.has(item?.name) && item.photo);
-  if (!features.length) return;
-  const hero = $('.hero');
-  const slides = $('#features');
-  const dots = $('.dots');
-  let current = 0;
-
-  function select(index) {
-    current = (index + features.length) % features.length;
-    Array.from(slides.children).forEach((slide, position) => {
-      slide.inert = position !== current;
-      slide.classList.toggle('active', position === current);
-      dots.children[position].setAttribute('aria-pressed', String(position === current));
-    });
-  }
-
-  features.forEach((feature, index) => {
-    const person = byName.get(feature.name);
-    const post = feature.diary && posts.find(entry => entry.name === feature.name);
-    const slide = element('div', 'slide');
-    const copy = element('div', 'feature-copy');
-    const caption = element('p', 'feature-label', feature.label || feature.title);
-    const shift = shiftsOn(dates[0]).find(item => item.name === person.name);
-    const details = element('p', 'feature-details');
-    if (person.height) details.append(element('span', '', '身長' + person.height + 'cm'));
-    if (shift) details.append(element('span', '', '本日 ' + shift.time));
-    const cta = button('feature-button', post ? '写メ日記を見る' : 'プロフィールを見る',
-      () => post ? openPost(post) : openProfile(person));
-    cta.append(icon('arrow'));
-    copy.append(caption, personName(person));
-    if (feature.title && feature.label) copy.append(element('p', 'feature-title', feature.title));
-    if (details.childElementCount) copy.append(details);
-    copy.append(cta);
-    const image = photo(feature.photo, 'hero-photo', !index);
-    if (Number.isFinite(feature.mobileFocus)) image.style.setProperty('--mobile-focus', feature.mobileFocus + '%');
-    slide.append(image, copy);
-    slides.append(slide);
-    const dot = button('dot', '', () => select(index));
-    dot.setAttribute('aria-label', (feature.label || feature.title || '') + ' ' + person.name);
-    dots.append(dot);
-  });
-  hero.hidden = false;
-  select(0);
-  if (features.length === 1) {
-    $('.carousel-controls').hidden = true;
-    return;
-  }
-  $('.prev').addEventListener('click', () => select(current - 1));
-  $('.next').addEventListener('click', () => select(current + 1));
-  hero.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft') select(current - 1);
-    if (event.key === 'ArrowRight') select(current + 1);
-  });
-  let start;
-  hero.addEventListener('touchstart', event => { start = event.touches[0]; }, { passive: true });
-  hero.addEventListener('touchend', event => {
-    if (!start) return;
-    const dx = event.changedTouches[0].clientX - start.clientX;
-    const dy = event.changedTouches[0].clientY - start.clientY;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) select(current + (dx < 0 ? 1 : -1));
-    start = null;
-  });
-}
-
 function renderRanking() {
   const ranked = list(content.ranking).map(name => byName.get(name)).filter(Boolean);
   $('#ranking').hidden = !ranked.length;
@@ -515,7 +450,6 @@ document.addEventListener('click', event => {
 });
 
 renderStore();
-renderFeatures();
 renderSchedule();
 renderRanking();
 renderDiary();

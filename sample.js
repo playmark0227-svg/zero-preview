@@ -60,11 +60,6 @@ function sampleContent(dates, now) {
     preview: true,
     store: { hours: '11:00〜翌2:00' },
     cast,
-    features: [
-      { name: name(1), label: '新人紹介', photo: 'cover-rei.webp', mobileFocus: 53 },
-      { name: name(2), label: '今月のピックアップ', photo: 'cover-saki.webp', mobileFocus: 54 },
-      { name: name(3), label: '写メ日記', photo: 'cover-mio.webp', mobileFocus: 65, diary: true },
-    ],
     ranking: [name(2), name(5), name(3)],
     schedule: { checkedAt: now.toISOString(), days },
     diary: {
