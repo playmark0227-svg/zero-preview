@@ -98,7 +98,7 @@ const now = new Date();
 const dates = weekFrom(tokyoDate.format(now));
 const config = window.zeroContent ?? {};
 // 店舗データの登録が始まったら架空の掲載例はすべて取り下げる。
-const hasData = [config.store, config.links].some(group => Object.values(group ?? {}).some(Boolean))
+const hasData = [config.store, config.links, config.widgets].some(group => Object.values(group ?? {}).some(Boolean))
   || [config.cast, config.schedule?.days, config.diary?.entries, config.prices,
     config.fees, config.ranking].some(items => list(items).length);
 const preview = config.preview === true && !hasData;
@@ -110,10 +110,66 @@ const store = content.store ?? {};
 const phone = textValue(store.phone);
 const dialNumber = phone.replace(/[()\s-]/g, '');
 const tel = /^\+?[0-9]{9,13}$/.test(dialNumber) ? 'tel:' + dialNumber : '';
+const guideOnly = !tel;
+const widgetOrigin = 'https://blogparts.cityheaven.net';
+const scheduleWidget = cityHeavenFrame(content.widgets?.schedule, 'シティヘブンネット ZEROの出勤情報', 320, 148);
+const diaryWidget = cityHeavenFrame(content.widgets?.diary, 'シティヘブンネット ZEROの写メ日記', '100%', 180);
+const weekUrl = scheduleWidget && publishedLink(links.schedule);
 const checkedAt = parseDate(content.schedule?.checkedAt);
 const posts = list(content.diary?.entries)
   .filter(entry => textValue(entry?.name) && textValue(entry.title) && parseDate(entry.datetime))
   .sort((a, b) => Date.parse(b.datetime) - Date.parse(a.datetime));
+
+function cityHeavenFrame(src, title, width, height) {
+  const href = publishedLink(src);
+  if (!href?.startsWith(widgetOrigin + '/widget/?')) return null;
+  const frame = element('iframe', 'heaven-widget');
+  frame.title = title;
+  frame.width = width;
+  frame.height = height;
+  frame.src = href;
+  return frame;
+}
+
+function showDiaryWidget() {
+  diaryWidget.id = 'preview';
+  diaryWidget.setAttribute('scrolling', 'no');
+  // 出勤情報と写メ日記は同じ配信元。日記のフレームから届いた高さだけを使う。
+  window.addEventListener('message', event => {
+    if (event.origin !== widgetOrigin || event.source !== diaryWidget.contentWindow) return;
+    const height = event.data;
+    if (Number.isInteger(height) && height > 0 && height <= 5000) {
+      diaryWidget.height = height;
+      diaryWidget.dataset.sized = 'true';
+    }
+  });
+  $('#diary-grid').replaceWith(diaryWidget);
+
+  // 横表示で付いたスライド幅が残るため、2列表示に戻る時だけ日記を再読込する。
+  let narrow = diaryWidget.clientWidth <= 500;
+  let reload;
+  new ResizeObserver(() => {
+    const next = diaryWidget.clientWidth <= 500;
+    if (next === narrow) return;
+    narrow = next;
+    clearTimeout(reload);
+    if (narrow) {
+      reload = setTimeout(() => {
+        delete diaryWidget.dataset.sized;
+        diaryWidget.src = diaryWidget.src;
+      }, 120);
+    }
+  }).observe(diaryWidget);
+}
+
+function showScheduleWidget() {
+  $('#schedule-dates').hidden = true;
+  $('#schedule .section-end').hidden = true;
+  const week = $('#schedule [data-open="week"]');
+  if (weekUrl) week.replaceWith(externalLink(weekUrl, '週間出勤表 ↗'));
+  else week.hidden = true;
+  $('#schedule-results').replaceWith(scheduleWidget);
+}
 
 function shiftsOn(date) {
   if (!checkedAt || tokyoDate.format(checkedAt) !== tokyoDate.format(new Date())) return [];
@@ -135,7 +191,20 @@ function callLink() {
 
 function renderStore() {
   for (const note of all('.preview')) note.hidden = !preview;
-  if (preview) {
+  $('.widget-notice').hidden = !(diaryWidget || scheduleWidget);
+  if (!cast.length) {
+    for (const control of all('[data-open="favorites"]')) control.hidden = true;
+    $('.mobile-actions a[href="#diary"]').hidden = false;
+    const castUrl = publishedLink(links.cast);
+    if (castUrl) {
+      for (const control of all('[data-open="cast"]')) {
+        const link = externalLink(castUrl, '', control.className);
+        link.append(...control.childNodes);
+        control.replaceWith(link);
+      }
+    }
+  }
+  if (guideOnly) {
     for (const control of all('[data-open="contact"]')) {
       control.querySelector('span').textContent = 'ご利用案内';
       control.querySelector('use').setAttribute('href', '#i-info');
@@ -168,7 +237,12 @@ function renderStore() {
   }
   if (preview) container.append(element('p', 'section-note', '料金は掲載例です。'));
   if (!container.childElementCount) {
-    container.append(empty(publishedLink(links.pricing) ? 'コースの詳細は料金表をご覧ください。' : '料金表は準備中です。'));
+    if (publishedLink(links.pricing)) {
+      $('#price').classList.add('linked-price');
+      $('[data-external-link="pricing"]').textContent = '料金表を見る ↗';
+    } else {
+      container.append(empty('料金表は準備中です。'));
+    }
   }
 }
 
@@ -302,7 +376,9 @@ function openProfile(person) {
       day.append(element('dt', '', dayText(date)), element('dd', '', shift?.time || '—'));
       schedule.append(day);
     }
-    body.append(head, element('h3', '', '週間出勤予定'), schedule);
+    body.append(head);
+    if (weekUrl) body.append(externalLink(weekUrl, '週間出勤表を見る ↗'));
+    else body.append(element('h3', '', '週間出勤予定'), schedule);
     const latest = posts.find(entry => entry.name === person.name);
     if (latest) {
       const diary = button('post-link', '写メ日記　' + latest.title, () => openPost(latest));
@@ -314,22 +390,26 @@ function openProfile(person) {
 }
 
 function contactButton() {
-  const node = button('contact-button', preview ? 'ご利用案内' : 'ご予約・お問い合わせ', openContact);
-  node.prepend(icon(preview ? 'info' : 'phone'));
+  const node = button('contact-button', guideOnly ? 'ご利用案内' : 'ご予約・お問い合わせ', openContact);
+  node.prepend(icon(guideOnly ? 'info' : 'phone'));
   return node;
 }
 
 function openContact() {
-  showPanel(preview ? 'ご利用案内' : 'ご予約・お問い合わせ', 'contact', body => {
+  showPanel(guideOnly ? 'ご利用案内' : 'ご予約・お問い合わせ', 'contact', body => {
     body.append(element('h3', '', 'デリバリーヘルス ZERO'));
     if (store.hours) body.append(element('p', '', '営業時間　' + store.hours));
     if (store.area) body.append(element('p', '', '対応エリア　' + store.area));
     if (tel) {
       body.append(element('p', 'message', 'ご希望の日時、女性のお名前、コース、ご利用場所をお電話でお伝えください。'), callLink());
     } else {
-      body.append(empty(preview ? 'こちらは掲載例です。現在、ご予約は受け付けておりません。' : '電話受付は準備中です。'));
+      body.append(empty(preview ? 'こちらは掲載例です。現在、ご予約は受け付けておりません。' : 'このページではご予約を受け付けておりません。'));
     }
-    body.append(button('outline-link', '週間出勤表を見る', openWeek));
+    body.append(weekUrl ? externalLink(weekUrl, '週間出勤表を見る ↗', 'outline-link') : button('outline-link', '週間出勤表を見る', openWeek));
+    if ($('#price').classList.contains('linked-price')) {
+      body.append(externalLink(links.pricing, '料金・システムを見る ↗', 'outline-link'));
+      return;
+    }
     const price = element('a', 'outline-link', '料金・システムを見る');
     price.href = '#price';
     price.addEventListener('click', () => dialog.close());
@@ -376,6 +456,7 @@ function selectDay(index) {
 }
 
 function renderSchedule() {
+  if (scheduleWidget) return showScheduleWidget();
   const bar = $('#schedule-dates');
   dates.forEach((date, index) => {
     const tab = button('date-button', '', () => selectDay(index));
@@ -417,6 +498,7 @@ function openPost(entry) {
 }
 
 function renderDiary() {
+  if (diaryWidget) return showDiaryWidget();
   const grid = $('#diary-grid');
   const checked = parseDate(content.diary?.checkedAt);
   if (checked && !preview) $('#diary-note').textContent = tokyoTimestamp.format(checked) + ' 確認';
@@ -450,8 +532,9 @@ document.addEventListener('click', event => {
 });
 
 renderStore();
-renderSchedule();
 renderRanking();
+if (diaryWidget && scheduleWidget && $('#ranking').hidden) $('.updates').classList.add('with-widgets');
+renderSchedule();
 renderDiary();
 
 function checkDate() {
